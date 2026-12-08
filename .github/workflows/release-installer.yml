@@ -1,0 +1,55 @@
+name: Assemble Windows installer 1.0.0
+on:
+  push:
+    branches: [release-build-v1.0.0]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Build from the verified portable artifact
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = 'v1.0.0'
+          $version = '1.0.0'
+          $prefix = "Reimbursement-Assistant-$version-windows-x64"
+          $work = Join-Path $env:RUNNER_TEMP 'reimburse-installer'
+          $source = Join-Path $work 'source'
+          $compiler = Join-Path $work 'inno'
+          $output = Join-Path $work 'output'
+          New-Item -ItemType Directory -Path $work,$output | Out-Null
+          git clone --quiet --depth=1 --branch $tag "https://github.com/$env:GITHUB_REPOSITORY.git" $source
+          if ($LASTEXITCODE) { throw 'Cannot read the release tag.' }
+          $draft = gh release view $tag --repo $env:GITHUB_REPOSITORY --json isDraft,tagName,assets | ConvertFrom-Json
+          if ($LASTEXITCODE -or !$draft.isDraft -or $draft.tagName -ne $tag) { throw 'Expected the matching draft release.' }
+          gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern "$prefix-portable.zip" --pattern 'SHA256.txt' --dir $work
+          if ($LASTEXITCODE) { throw 'Cannot download the verified portable artifact.' }
+          $portable = Join-Path $work "$prefix-portable.zip"
+          $publishedChecksum = Get-Content -LiteralPath (Join-Path $work 'SHA256.txt') | Where-Object { $_.EndsWith("  $prefix-portable.zip") }
+          if (($publishedChecksum -split '  ',2)[0] -ne (Get-FileHash -LiteralPath $portable -Algorithm SHA256).Hash) { throw 'Unexpected portable checksum.' }
+          Expand-Archive -LiteralPath $portable -DestinationPath $work
+          $bundle = Join-Path $work '报销助手'
+          if ((Get-Item -LiteralPath (Join-Path $bundle '报销助手.exe')).VersionInfo.ProductVersion.Trim() -ne $version) { throw 'Portable version mismatch.' }
+          $innoInstaller = Join-Path $work 'innosetup.exe'
+          Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe' -OutFile $innoInstaller
+          if ((Get-FileHash -LiteralPath $innoInstaller -Algorithm SHA256).Hash -ne 'A549929319F9120716677C685535CA4671E4B937B5FDC87E2585F32D8EB30E8C') { throw 'Inno Setup download mismatch.' }
+          $installed = Start-Process -FilePath $innoInstaller -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',('/DIR="{0}"' -f $compiler)) -Wait -PassThru -WindowStyle Hidden
+          if ($installed.ExitCode) { throw 'Cannot install the packaging tool.' }
+          $iscc = Join-Path $compiler 'ISCC.exe'
+          $language = Join-Path $compiler 'Languages/ChineseSimplified.isl'
+          if (!(Test-Path -LiteralPath $language)) { throw 'The official Simplified Chinese translation is missing.' }
+          & $iscc "/DAppVersion=$version" "/DAppIcon=$source/assets/reimbursement.ico" "/DReleaseDir=$output" "/DBundleDir=$bundle" "/DOutputBaseName=$prefix-setup" "/DChineseLanguage=$language" "$source/installer/windows.iss"
+          if ($LASTEXITCODE) { throw 'Installer compilation failed.' }
+          $setup = Join-Path $output "$prefix-setup.exe"
+          if ((Get-Item -LiteralPath $setup).VersionInfo.FileVersion.Trim() -ne $version) { throw 'Installer version mismatch.' }
+          $checksums = @($setup,$portable) | ForEach-Object {
+            '{0}  {1}' -f (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant(), (Split-Path $_ -Leaf)
+          }
+          $checksums | Set-Content -LiteralPath (Join-Path $output 'SHA256.txt') -Encoding utf8NoBOM
+          gh release upload $tag --repo $env:GITHUB_REPOSITORY --clobber "$setup#Windows x64 安装包" "$(Join-Path $output 'SHA256.txt')#SHA-256 校验值"
+          if ($LASTEXITCODE) { throw 'Cannot upload the verified installer.' }
