@@ -2,6 +2,7 @@
 AppId={{5371BD48-21A1-484D-9BB3-4A5FC33D4F78}
 AppName=报销助手
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
 AppPublisher=报销助手
 UninstallDisplayName=报销助手
 UninstallDisplayIcon={app}\报销助手.exe
@@ -15,7 +16,7 @@ MinVersion=10.0.19041
 WizardStyle=modern
 SetupIconFile={#AppIcon}
 OutputDir={#ReleaseDir}
-OutputBaseFilename=报销助手-{#AppVersion}-Windows-x64-安装包
+OutputBaseFilename={#OutputBaseName}
 Compression=lzma2
 SolidCompression=yes
 

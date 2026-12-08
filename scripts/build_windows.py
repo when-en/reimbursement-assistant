@@ -63,6 +63,7 @@ def main():
 
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    asset_name = f"Reimbursement-Assistant-{__version__}-windows-x64"
     icon = ROOT / "assets" / "reimbursement.ico"
     with TemporaryDirectory(prefix="reimbursement-release-") as temp:
         build = Path(temp)
@@ -91,16 +92,18 @@ def main():
         subprocess.run(command, cwd=ROOT, check=True)
         bundle = build / "app" / "报销助手"
         copy2(ROOT / "installer" / "使用说明.txt", bundle)
+        copy2(ROOT / "LICENSE", bundle / "LICENSE.txt")
         collect_notices(bundle)
         subprocess.run([
             str(args.inno.resolve(strict=True)), f"/DAppVersion={__version__}", f"/DAppIcon={icon}",
             f"/DReleaseDir={output}", f"/DBundleDir={bundle}",
+            f"/DOutputBaseName={asset_name}-setup",
             f"/DChineseLanguage={args.chinese_language.resolve(strict=True)}",
             str(ROOT / "installer" / "windows.iss"),
         ], check=True)
-        make_archive(str(output / f"报销助手-{__version__}-Windows-x64-免安装版"), "zip", bundle.parent, bundle.name)
+        make_archive(str(output / f"{asset_name}-portable"), "zip", bundle.parent, bundle.name)
 
-    artifacts = sorted(p for p in output.iterdir() if p.suffix.lower() in {".exe", ".zip"})
+    artifacts = (output / f"{asset_name}-setup.exe", output / f"{asset_name}-portable.zip")
     (output / "SHA256.txt").write_text("".join(f"{sha256(path.read_bytes()).hexdigest()}  {path.name}\n" for path in artifacts),
                                      encoding="utf-8")
 

@@ -2,13 +2,15 @@
 
 报销助手是一个本地运行的 Windows 桌面工具，支持批量识别发票、人工核对、费用分类及报销材料生成。欢迎通过 [Issues](https://github.com/when-en/reimbursement-assistant/issues) 反馈，或按 [贡献指南](CONTRIBUTING.md) 提交 Pull Request。项目源码采用 [MIT 许可证](LICENSE)。
 
-## Windows 桌面版 0.5.10
+## 下载 Windows 桌面版
 
-**日常使用推荐安装版。** 打开 `dist/0.5.10` 中的「报销助手-0.5.10-Windows-x64-安装包.exe」，安装完成后从桌面或开始菜单点击「报销助手」。安装在当前 Windows 账号下，安装包适用于 Windows 10 版本 2004 及以后和 Windows 11 的 x64 电脑。
+从 GitHub 下载适用于 Windows 10 版本 2004 及以后和 Windows 11 的 x64 版本。推荐选择文件名以 `-setup.exe` 结尾的安装包，安装后可从桌面或开始菜单打开报销助手。 [下载最新版本](https://github.com/when-en/reimbursement-assistant/releases/latest)
 
 GitHub 源码仓库包含程序、空白示例模板及测试。可使用下方步骤从源码运行，或用项目打包脚本构建 Windows 安装包。
 
-使用免安装版时，先把 ZIP 完整解压到本机，再双击「报销助手.exe」。请将同级的 `_internal` 文件夹和程序一起保留。两个版本均已附带 Python、界面组件、发票读取库和空白模板。Excel 可直接生成。Word 和 PDF 需要本机装有可正常使用的桌面版 Microsoft Word。
+免安装版的文件名以 `-portable.zip` 结尾。请将 ZIP 完整解压到本机，再双击「报销助手.exe」，并将同级的 `_internal` 文件夹和程序一起保留。两种版本均包含运行环境、发票读取库和空白模板。Excel 和发票合并 PDF 可直接生成。Word 汇总单和汇总单 PDF 需要桌面版 Microsoft Word。
+
+历次版本的安装包、免安装版、校验值和更新说明均可在对应的 Release 查看。 [所有版本](https://github.com/when-en/reimbursement-assistant/releases) · [更新日志](CHANGELOG.md)
 
 首次使用时在「个人档案」录入报销人，并在「系统设置 → 购方与自购设置」保存单位正式名称。启动后进入「报销管理」，使用「草稿」和「已生成」页签切换。桌面数据默认保存在 `%LOCALAPPDATA%\报销助手`，沿用原桌面版的数据位置，使用 SQLite v7。系统设置页可打开这个目录。SQLite 本机数据库含完整卡号，界面默认只显示脱敏值，适用于可信任人员共用一台电脑。报销人切换是填报便利功能，电脑上有权限读取数据目录的人员可以访问其中的记录。
 
