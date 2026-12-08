@@ -1,0 +1,21 @@
+{
+  "invoice_inputs": [
+    ".\\待报销发票"
+  ],
+  "recursive": false,
+  "skip_non_invoice_pdfs": true,
+  "required_buyer_name": "示例单位",
+  "self_purchase_template": ".\\templates\\自购模板.xlsx",
+  "summary_template": ".\\templates\\报销汇总单.docx",
+  "output_dir": ".\\生成结果",
+  "expense_category": "实验材料购置费",
+  "recipient_name": "",
+  "bank_card_number": "",
+  "employee_student_id": "",
+  "product_category": "实验材料",
+  "fill_transfer_amount": true,
+  "export_summary_pdf": true,
+  "special_purchase_note": "",
+  "unit_map": {},
+  "item_overrides": {}
+}
